@@ -1,0 +1,1456 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SKB Shop - ร้านค้าสวัสดิการโรงเรียนชลบุรี "สุขบท"</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['"Noto Sans Thai"', 'sans-serif'] },
+          colors: {
+            clay: {
+              cream: '#FFF7ED',
+              ink: '#2D2638',
+              coral: '#FF7A85',
+              yellow: '#FFE066',
+              mint: '#7AE5B5',
+              peach: '#FFB07A',
+              lavender: '#BFA2FF',
+              lavenderDark: '#7C5CE0'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Noto Sans Thai', sans-serif;
+      background-color: #FFF7ED;
+      background-image: radial-gradient(#F3DEC9 1.5px, transparent 1.5px);
+      background-size: 22px 22px;
+      color: #2D2638;
+    }
+    .pop-card {
+      background: #FFFFFF;
+      border-radius: 26px;
+      box-shadow: 0 10px 24px -6px rgba(45, 38, 56, 0.14), inset 0 -5px 0 rgba(45, 38, 56, 0.06), inset 0 3px 0 rgba(255, 255, 255, 0.9);
+      border: 2.5px solid #F3E5D8;
+      transition: transform 0.2s cubic-bezier(.34,1.56,.64,1), box-shadow 0.2s ease;
+    }
+    .pop-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 28px -8px rgba(45, 38, 56, 0.18), inset 0 -5px 0 rgba(45, 38, 56, 0.08), inset 0 3px 0 rgba(255, 255, 255, 0.95);
+    }
+    .pop-btn {
+      font-weight: 800;
+      border-radius: 18px;
+      box-shadow: 0 5px 0 rgba(45, 38, 56, 0.18), 0 8px 16px -4px rgba(45, 38, 56, 0.16), inset 0 2px 0 rgba(255, 255, 255, 0.45);
+      transition: transform 0.12s cubic-bezier(.34,1.56,.64,1), box-shadow 0.12s ease;
+      cursor: pointer;
+    }
+    .pop-btn:hover { transform: translateY(-1px) scale(1.01); }
+    .pop-btn:active { transform: translateY(3px) scale(0.98); box-shadow: 0 2px 0 rgba(45, 38, 56, 0.18); }
+    .pop-input {
+      background: #FFFDF9;
+      border: 2.5px solid #EBDCCB;
+      border-radius: 16px;
+      box-shadow: inset 0 2px 4px rgba(45, 38, 56, 0.05);
+      outline: none;
+    }
+    .pop-input:focus { border-color: #BFA2FF; box-shadow: 0 0 0 3px rgba(191, 162, 255, 0.3); }
+    .pop-badge {
+      box-shadow: 0 3px 0 rgba(45, 38, 56, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+      font-weight: 800;
+    }
+    @media print {
+      body * { visibility: hidden; }
+      #print-area, #print-area * { visibility: visible; }
+      #print-area { position: absolute; left: 0; top: 0; width: 100%; background: #fff !important; }
+      .no-print { display: none !important; }
+      @page { size: A4; margin: 8mm; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Navbar -->
+  <header class="sticky top-0 z-40 px-4 pt-3 no-print">
+    <div class="max-w-6xl mx-auto pop-card px-5 py-3 flex flex-wrap justify-between items-center gap-3 bg-white/95 backdrop-blur">
+      <div class="flex items-center gap-3 cursor-pointer" onclick="switchView(state.student ? 'shop' : 'login')">
+        <div class="w-11 h-11 rounded-2xl bg-clay-yellow flex items-center justify-center text-2xl pop-btn">🛍️</div>
+        <div>
+          <h1 id="nav-shop-name" class="font-black text-lg leading-tight text-clay-ink">SKB Shop</h1>
+          <p class="text-[11px] font-bold text-clay-ink/60">โรงเรียนชลบุรี "สุขบท"</p>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="showWelcomePopups(true)" class="px-3.5 py-2 bg-clay-peach text-clay-ink text-xs pop-btn">📢 ประกาศ</button>
+        <button onclick="openSizeChartModal()" class="px-3.5 py-2 bg-clay-yellow text-clay-ink text-xs pop-btn">📏 ตารางไซซ์</button>
+        <button onclick="switchView('track')" class="px-3.5 py-2 bg-clay-mint text-clay-ink text-xs pop-btn">📦 ติดตามสถานะ</button>
+        <button onclick="switchView('cart')" class="px-3.5 py-2 bg-clay-coral text-white text-xs pop-btn">🛒 ตะกร้า (<span id="nav-cart-count">0</span>)</button>
+        <button onclick="switchView('admin-login')" class="px-3.5 py-2 bg-clay-lavender text-white text-xs pop-btn">🔐 Admin</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 no-print">
+
+    <!-- VIEW: STUDENT LOGIN -->
+    <section id="view-login" class="max-w-md mx-auto mt-6">
+      <div class="pop-card p-7 text-center space-y-5">
+        <div class="w-20 h-20 mx-auto rounded-3xl bg-clay-yellow flex items-center justify-center text-4xl pop-badge">🎒</div>
+        <div>
+          <h2 class="text-2xl font-black text-clay-ink">ยินดีต้อนรับสู่ SKB Shop</h2>
+          <p class="text-xs font-bold text-clay-ink/65 mt-1">กรอกรหัสนักเรียนเพื่อเข้าสั่งซื้อชุดนักเรียนและสินค้า</p>
+        </div>
+        <div class="space-y-3 text-left">
+          <label class="text-xs font-black text-clay-ink">รหัสนักเรียน (Demo: 69001 - 69005)</label>
+          <input id="student-id-input" type="text" placeholder="เช่น 69001" class="w-full px-4 py-3 text-base font-bold pop-input" onkeydown="if(event.key==='Enter') verifyStudent()">
+          <button onclick="verifyStudent()" class="w-full py-3.5 bg-clay-mint text-clay-ink text-base pop-btn">เข้าสู่ร้านค้า 🚀</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW: SHOP -->
+    <section id="view-shop" class="hidden space-y-5">
+      <div class="pop-card p-5 flex flex-wrap justify-between items-center gap-3 bg-gradient-to-r from-clay-yellow/40 to-clay-mint/30">
+        <div>
+          <p class="text-xs font-black text-clay-ink/60">ผู้สั่งซื้อปัจจุบัน</p>
+          <h2 id="shop-student-info" class="text-lg font-black text-clay-ink"></h2>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="openSizeChartModal()" class="px-4 py-2 bg-white text-clay-ink text-xs pop-btn">📏 ดูตารางไซซ์เสื้อ/กางเกง</button>
+          <button onclick="logoutStudent()" class="px-4 py-2 bg-clay-coral text-white text-xs pop-btn">ออกจากระบบ</button>
+        </div>
+      </div>
+      <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"></div>
+    </section>
+
+    <!-- VIEW: CART -->
+    <section id="view-cart" class="hidden max-w-3xl mx-auto space-y-5">
+      <div class="pop-card p-6 space-y-4">
+        <div class="flex justify-between items-center">
+          <h2 class="text-xl font-black text-clay-ink">🛒 ตะกร้าสินค้าของคุณ</h2>
+          <button onclick="switchView(state.student ? 'shop' : 'login')" class="px-3.5 py-2 bg-white text-xs pop-btn">← เลือกสินค้าเพิ่ม</button>
+        </div>
+        <div id="cart-items-list" class="space-y-3"></div>
+        <div id="cart-summary" class="border-t-2 border-clay-cream pt-4 space-y-2 text-sm font-bold"></div>
+        <button onclick="confirmCheckout()" class="w-full py-3.5 bg-clay-mint text-clay-ink text-base pop-btn">ยืนยันคำสั่งซื้อ ✅</button>
+      </div>
+    </section>
+
+    <!-- VIEW: TRACK ORDERS -->
+    <section id="view-track" class="hidden max-w-4xl mx-auto space-y-5">
+      <div class="pop-card p-6 space-y-4">
+        <div class="flex flex-wrap justify-between items-center gap-3">
+          <h2 class="text-xl font-black text-clay-ink">📦 ติดตามคำสั่งซื้อ</h2>
+          <button onclick="simulateScreenshotModal()" class="px-3.5 py-2 bg-clay-peach text-clay-ink text-xs pop-btn">📸 จำลองหน้าต่างบันทึกภาพหน้าจอ</button>
+        </div>
+        <div class="flex gap-2">
+          <input id="track-student-id" type="text" placeholder="กรอกรหัสนักเรียน เช่น 69001" class="flex-1 px-4 py-2.5 pop-input font-bold" onkeydown="if(event.key==='Enter') trackOrders()">
+          <button onclick="trackOrders()" class="px-5 py-2.5 bg-clay-lavender text-white text-sm pop-btn">ค้นหา</button>
+        </div>
+        <div id="track-results" class="space-y-4"></div>
+      </div>
+    </section>
+
+    <!-- VIEW: ADMIN LOGIN -->
+    <section id="view-admin-login" class="hidden max-w-md mx-auto mt-6">
+      <div class="pop-card p-7 space-y-4">
+        <h2 class="text-2xl font-black text-center text-clay-ink">🔐 เข้าสู่ระบบ Admin</h2>
+        <div class="space-y-3">
+          <div>
+            <label class="text-xs font-black">Username (Demo: admin)</label>
+            <input id="admin-user" type="text" value="admin" class="w-full mt-1 px-4 py-3 pop-input font-bold">
+          </div>
+          <div>
+            <label class="text-xs font-black">Password (Demo: 1234)</label>
+            <div class="relative mt-1">
+              <input id="admin-pass" type="password" value="1234" class="w-full px-4 py-3 pr-12 pop-input font-bold" onkeydown="if(event.key==='Enter') adminLogin()">
+              <button type="button" onclick="toggleAdminPass()" class="absolute right-3 top-1/2 -translate-y-1/2 text-lg" title="แสดง/ซ่อนรหัสผ่าน">
+                <span id="admin-pass-eye">👁️</span>
+              </button>
+            </div>
+          </div>
+          <button onclick="adminLogin()" class="w-full py-3.5 bg-clay-lavender text-white text-base pop-btn">เข้าสู่หลังบ้าน</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW: ADMIN PANEL -->
+    <section id="view-admin-panel" class="hidden space-y-5">
+      <div class="pop-card p-4 flex flex-wrap justify-between items-center gap-3">
+        <div>
+          <h2 class="text-lg font-black text-clay-ink">🛠️ หลังบ้านผู้ดูแลระบบ SKB Shop</h2>
+          <p id="admin-welcome-name" class="text-xs font-bold text-clay-ink/60"></p>
+        </div>
+        <div class="flex flex-wrap gap-1.5">
+          <button onclick="switchAdminTab('dashboard')" class="admin-tab-btn px-3.5 py-2 text-xs pop-btn bg-clay-yellow text-clay-ink">Dashboard</button>
+          <button onclick="switchAdminTab('orders')" class="admin-tab-btn px-3.5 py-2 text-xs pop-btn bg-white text-clay-ink">คำสั่งซื้อ / ใบเสร็จ</button>
+          <button onclick="switchAdminTab('products')" class="admin-tab-btn px-3.5 py-2 text-xs pop-btn bg-white text-clay-ink">สินค้า</button>
+          <button onclick="switchAdminTab('stock')" class="admin-tab-btn px-3.5 py-2 text-xs pop-btn bg-white text-clay-ink">สต็อกสินค้า</button>
+          <button onclick="switchAdminTab('customers')" class="admin-tab-btn px-3.5 py-2 text-xs pop-btn bg-white text-clay-ink">นักเรียน (CSV)</button>
+          <button onclick="switchAdminTab('promos')" class="admin-tab-btn px-3.5 py-2 text-xs pop-btn bg-white text-clay-ink">โปรโมชั่น</button>
+          <button onclick="switchAdminTab('popups')" class="admin-tab-btn px-3.5 py-2 text-xs pop-btn bg-white text-clay-ink">ประกาศ (5)</button>
+          <button onclick="switchAdminTab('admins')" class="admin-tab-btn px-3.5 py-2 text-xs pop-btn bg-white text-clay-ink">แอดมิน</button>
+          <button onclick="switchAdminTab('settings')" class="admin-tab-btn px-3.5 py-2 text-xs pop-btn bg-white text-clay-ink">ตั้งค่า / QR</button>
+          <button onclick="switchView('login')" class="px-3.5 py-2 text-xs pop-btn bg-clay-coral text-white">ออก</button>
+        </div>
+      </div>
+
+      <!-- Admin Tab: Dashboard -->
+      <div id="admin-tab-dashboard" class="space-y-5">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="pop-card p-5 bg-clay-yellow/40"><p class="text-xs font-black text-clay-ink/70">ยอดขายรวม (อนุมัติแล้ว)</p><h3 id="stat-total" class="text-2xl font-black mt-1">฿0</h3></div>
+          <div class="pop-card p-5 bg-clay-mint/40"><p class="text-xs font-black text-clay-ink/70">ขายเอง (โรงเรียน)</p><h3 id="stat-own" class="text-2xl font-black mt-1">฿0</h3></div>
+          <div class="pop-card p-5 bg-clay-peach/40"><p class="text-xs font-black text-clay-ink/70">ร้านสโนว์ไวท์</p><h3 id="stat-consign" class="text-2xl font-black mt-1">฿0</h3></div>
+          <div class="pop-card p-5 bg-clay-lavender/40"><p class="text-xs font-black text-clay-ink/70">จำนวนบิลรอตรวจสลิป</p><h3 id="stat-pending" class="text-2xl font-black mt-1">0</h3></div>
+        </div>
+        <div class="pop-card p-6">
+          <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
+            <h4 class="font-black text-base">📊 สรุปยอดขายแยกตามประเภท</h4>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="exportSalesCSV('all')" class="px-3.5 py-2 bg-clay-lavender text-white text-xs pop-btn">📥 Export ยอดขายรวม (CSV)</button>
+              <button onclick="exportSalesCSV('own')" class="px-3.5 py-2 bg-clay-mint text-clay-ink text-xs pop-btn">📥 Export ขายเอง</button>
+              <button onclick="exportSalesCSV('consign')" class="px-3.5 py-2 bg-clay-yellow text-clay-ink text-xs pop-btn">📥 Export ร้านสโนว์ไวท์</button>
+              <button onclick="exportPackingByClassCSV()" class="px-3.5 py-2 bg-clay-peach text-clay-ink text-xs pop-btn">📦 Export ใบปะหน้าแยกห้อง</button>
+            </div>
+          </div>
+          <canvas id="salesChart" height="90"></canvas>
+        </div>
+      </div>
+
+      <!-- Admin Tab: Orders & Receipts -->
+      <div id="admin-tab-orders" class="hidden pop-card p-6 space-y-4 overflow-x-auto">
+        <div class="flex flex-wrap justify-between items-center gap-3">
+          <h3 class="font-black text-lg">🧾 รายการคำสั่งซื้อ</h3>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="receipt-type-filter" class="px-3 py-2 text-xs pop-input font-bold bg-white">
+              <option value="all">ใบเสร็จ: รวมทั้งหมด</option>
+              <option value="own">ใบเสร็จ: เฉพาะขายเอง (โรงเรียน)</option>
+              <option value="consign">ใบเสร็จ: เฉพาะร้านสโนว์ไวท์</option>
+            </select>
+            <button onclick="previewReceiptModal('half')" class="px-4 py-2 bg-clay-mint text-clay-ink text-xs pop-btn">👁️ ดูตัวอย่างใบเสร็จ</button>
+            <button onclick="printSelectedReceipts('half')" class="px-4 py-2 bg-clay-lavender text-white text-xs pop-btn">พิมพ์ครึ่ง A4 (2 ใบ/หน้า)</button>
+            <button onclick="printSelectedReceipts('full')" class="px-4 py-2 bg-clay-yellow text-clay-ink text-xs pop-btn">พิมพ์เต็ม A4</button>
+            <button onclick="openBulkPickupModal()" class="px-4 py-2 bg-clay-peach text-clay-ink text-xs pop-btn">📅 นัดรับสินค้า (เลือกหลายบิล)</button>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 pb-3 border-b-2 border-clay-cream">
+          <input id="order-search-input" type="text" oninput="renderAdminOrders()" placeholder="🔍 ค้นหาเลขบิล, รหัส หรือชื่อนักเรียน..." class="flex-1 min-w-[200px] px-3.5 py-2 text-xs pop-input font-bold">
+          <select id="order-status-filter" onchange="renderAdminOrders()" class="px-3.5 py-2 text-xs pop-input font-bold bg-white">
+            <option value="all">สถานะ: ทั้งหมด</option>
+            <option value="paid_review">🟡 รอตรวจสลิป</option>
+            <option value="approved">🟢 อนุมัติแล้ว</option>
+            <option value="approved_unscheduled">📅 อนุมัติแล้ว (ยังไม่นัดรับ)</option>
+            <option value="pending">⚪ รอชำระเงิน</option>
+            <option value="rejected">🔴 สลิปไม่ผ่าน</option>
+          </select>
+        </div>
+        <table class="w-full text-xs text-left rounded-2xl overflow-hidden">
+          <thead class="bg-clay-yellow/60 text-clay-ink font-black">
+            <tr>
+              <th class="p-3"><input type="checkbox" onclick="document.querySelectorAll('.order-chk').forEach(c=>c.checked=this.checked)"></th>
+              <th class="p-3">เลขบิล / วันที่</th>
+              <th class="p-3">นักเรียน</th>
+              <th class="p-3">ยอดสุทธิ</th>
+              <th class="p-3">สลิป</th>
+              <th class="p-3">สถานะ</th>
+              <th class="p-3">นัดรับสินค้า</th>
+              <th class="p-3">จัดการ</th>
+            </tr>
+          </thead>
+          <tbody id="admin-orders-tbody" class="divide-y divide-clay-cream font-semibold"></tbody>
+        </table>
+        <div id="admin-pickup-summary" class="pt-4 border-t-2 border-clay-cream"></div>
+      </div>
+
+      <!-- Admin Tab: Products -->
+      <div id="admin-tab-products" class="hidden pop-card p-6 space-y-4">
+        <div class="flex justify-between items-center">
+          <h3 class="font-black text-lg">🛍️ จัดการรายการสินค้า</h3>
+          <button onclick="openProductFormModal()" class="px-4 py-2 bg-clay-mint text-clay-ink text-xs pop-btn">+ เพิ่มสินค้าใหม่</button>
+        </div>
+        <div id="admin-products-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+
+      <!-- Admin Tab: Stock -->
+      <div id="admin-tab-stock" class="hidden pop-card p-6 space-y-4 overflow-x-auto">
+        <div class="flex flex-wrap justify-between items-center gap-3">
+          <h3 class="font-black text-lg">📋 ตารางสต็อกสินค้า</h3>
+          <div class="flex gap-2">
+            <input id="stock-search-input" type="text" oninput="renderAdminStock()" placeholder="ค้นหารหัส/ชื่อสินค้า..." class="px-3.5 py-2 text-xs pop-input font-bold">
+            <select id="stock-type-filter" onchange="renderAdminStock()" class="px-3.5 py-2 text-xs pop-input font-bold bg-white">
+              <option value="all">ทุกประเภท</option>
+              <option value="own">ขายเอง (โรงเรียน)</option>
+              <option value="consign">ร้านสโนว์ไวท์</option>
+            </select>
+          </div>
+        </div>
+        <table class="w-full text-xs text-left rounded-2xl overflow-hidden">
+          <thead class="bg-clay-mint/50 text-clay-ink font-black">
+            <tr>
+              <th class="p-3">รหัส</th>
+              <th class="p-3">ชื่อสินค้า</th>
+              <th class="p-3">ประเภท/ร้าน</th>
+              <th class="p-3">หมวดหมู่</th>
+              <th class="p-3">ราคา/หน่วย</th>
+              <th class="p-3">ขนาด/แบบ</th>
+              <th class="p-3">จำนวนที่มี</th>
+              <th class="p-3">จำนวนที่ขาย</th>
+              <th class="p-3">คงเหลือ</th>
+              <th class="p-3">หมายเหตุ</th>
+              <th class="p-3">จัดการ</th>
+            </tr>
+          </thead>
+          <tbody id="admin-stock-tbody" class="divide-y divide-clay-cream font-semibold"></tbody>
+        </table>
+      </div>
+
+      <!-- Admin Tab: Customers (CSV) -->
+      <div id="admin-tab-customers" class="hidden pop-card p-6 space-y-4">
+        <div class="flex flex-wrap justify-between items-center gap-3">
+          <div>
+            <h3 class="font-black text-lg">👨‍🎓 รายชื่อนักเรียน (ทั้งหมด <span id="admin-cust-count">0</span> คน)</h3>
+            <p class="text-xs font-bold text-clay-ink/60">คลิกที่ชื่อนักเรียนเพื่อดูรายละเอียดการสั่งซื้อทั้งหมด</p>
+          </div>
+          <label class="px-4 py-2 bg-clay-mint text-clay-ink text-xs pop-btn cursor-pointer">
+            📥 นำเข้าไฟล์ CSV
+            <input type="file" accept=".csv" class="hidden" onchange="importCustomersCSV(event)">
+          </label>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <input id="cust-search-input" type="text" oninput="renderAdminCustomers()" placeholder="🔍 ค้นหารหัสนักเรียน / ชื่อ / ห้อง..." class="flex-1 min-w-[200px] px-3.5 py-2 text-xs pop-input font-bold">
+          <select id="cust-class-filter" onchange="renderAdminCustomers()" class="px-3.5 py-2 text-xs pop-input font-bold bg-white">
+            <option value="all">ทุกห้องเรียน</option>
+          </select>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left rounded-2xl overflow-hidden">
+            <thead class="bg-clay-lavender/50 text-clay-ink font-black">
+              <tr>
+                <th class="p-3">รหัสนักเรียน</th>
+                <th class="p-3">ชื่อ-สกุล</th>
+                <th class="p-3">ห้อง</th>
+                <th class="p-3">เลขที่</th>
+                <th class="p-3">เบอร์โทร</th>
+              </tr>
+            </thead>
+            <tbody id="admin-customers-tbody" class="divide-y divide-clay-cream font-semibold"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Admin Tab: Promotions -->
+      <div id="admin-tab-promos" class="hidden pop-card p-6 space-y-4">
+        <div class="flex justify-between items-center">
+          <h3 class="font-black text-lg">🎁 จัดการโปรโมชั่นและส่วนลดอัตโนมัติ</h3>
+          <button onclick="openPromoFormModal()" class="px-4 py-2 bg-clay-mint text-clay-ink text-xs pop-btn">+ เพิ่มโปรโมชั่น</button>
+        </div>
+        <div id="admin-promos-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+
+      <!-- Admin Tab: Popups (Max 5) -->
+      <div id="admin-tab-popups" class="hidden pop-card p-6 space-y-4">
+        <div class="flex flex-wrap justify-between items-center gap-2">
+          <div>
+            <h3 class="font-black text-lg">📢 จัดการ Pop-up ข่าวประกาศหน้าเว็บ</h3>
+            <p class="text-xs font-bold text-clay-ink/70">เปิดแสดงผลพร้อมกันได้สูงสุด 5 ข่าว เมื่อนักเรียนเปิดหน้าเว็บ</p>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="showWelcomePopups(true)" class="px-4 py-2 bg-clay-yellow text-clay-ink text-xs pop-btn">👁️ ทดสอบแสดง Pop-up</button>
+            <button onclick="openPopupFormModal()" class="px-4 py-2 bg-clay-mint text-clay-ink text-xs pop-btn">+ เพิ่มประกาศ</button>
+          </div>
+        </div>
+        <div id="admin-popups-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+
+      <!-- Admin Tab: Admin Users -->
+      <div id="admin-tab-admins" class="hidden pop-card p-6 space-y-4">
+        <div class="flex justify-between items-center">
+          <h3 class="font-black text-lg">👥 จัดการบัญชีผู้ดูแลระบบ (Admin)</h3>
+          <button onclick="openAdminUserFormModal()" class="px-4 py-2 bg-clay-mint text-clay-ink text-xs pop-btn">+ เพิ่ม Admin ใหม่</button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left rounded-2xl overflow-hidden">
+            <thead class="bg-clay-lavender/50 text-clay-ink font-black">
+              <tr>
+                <th class="p-3">รหัส</th>
+                <th class="p-3">Username</th>
+                <th class="p-3">ชื่อ-สกุล ผู้ดูแล</th>
+                <th class="p-3">บทบาท</th>
+                <th class="p-3">สถานะ</th>
+              </tr>
+            </thead>
+            <tbody id="admin-users-tbody" class="divide-y divide-clay-cream font-semibold"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Admin Tab: Settings -->
+      <div id="admin-tab-settings" class="hidden pop-card p-6 space-y-5">
+        <h3 class="font-black text-lg">⚙️ ตั้งค่าระบบ ร้านค้า QR Code และตารางไซซ์</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs font-bold">
+          <div><label>ชื่อร้านค้า</label><input id="set-shop-name" class="w-full mt-1 p-2.5 pop-input"></div>
+          <div><label>ชื่อธนาคาร</label><input id="set-bank-name" class="w-full mt-1 p-2.5 pop-input"></div>
+          <div><label>เลขที่บัญชี</label><input id="set-bank-no" class="w-full mt-1 p-2.5 pop-input"></div>
+          <div><label>ชื่อบัญชี</label><input id="set-bank-account" class="w-full mt-1 p-2.5 pop-input"></div>
+          <div>
+            <label>อัปโหลดรูป QR Code ชำระเงิน</label>
+            <input type="file" accept="image/*" class="w-full mt-1" onchange="uploadSettingImage(event, 'qr_code_url')">
+          </div>
+          <div>
+            <label>อัปโหลดรูปตารางไซซ์เสื้อ</label>
+            <input type="file" accept="image/*" class="w-full mt-1" onchange="uploadSettingImage(event, 'size_chart_shirt_url')">
+            <p class="text-[11px] text-clay-ink/60 mt-1">แนะนำสัดส่วน 4:3 หรือ 16:9 (เช่น 1200x800 px), ไฟล์ .jpg/.png ไม่เกิน 2 MB</p>
+          </div>
+          <div>
+            <label>อัปโหลดรูปตารางไซซ์กางเกง</label>
+            <input type="file" accept="image/*" class="w-full mt-1" onchange="uploadSettingImage(event, 'size_chart_pants_url')">
+            <p class="text-[11px] text-clay-ink/60 mt-1">แนะนำสัดส่วน 4:3 หรือ 16:9 (เช่น 1200x800 px), ไฟล์ .jpg/.png ไม่เกิน 2 MB</p>
+          </div>
+        </div>
+        <button onclick="saveAdminSettings()" class="px-6 py-3 bg-clay-mint text-clay-ink text-sm pop-btn">💾 บันทึกการตั้งค่า</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Print Area -->
+  <div id="print-area" class="hidden"></div>
+
+  <script>
+    const API_URL = 'https://script.google.com/macros/s/AKfycbw-CYEDI8WCCybURJY8l28ht-dTKPNLKkwgA_8Khj1mX5bl5OuhOrq4EzubSMGoTGUzjA/exec';
+    const IS_DEMO = !API_URL || API_URL.includes('YOUR_GOOGLE_APPS_SCRIPT');
+
+    const DEMO_DB = {
+      settings: {
+        shop_name: 'SKB Shop - ร้านค้าสวัสดิการโรงเรียนชลบุรี "สุขบท"',
+        shop_address: 'โรงเรียนชลบุรี "สุขบท" ต.บางทราย อ.เมือง จ.ชลบุรี 20000',
+        bank_name: 'ธนาคารกรุงไทย',
+        bank_account_no: '000-0-00000-0',
+        bank_account_name: 'ร้านค้าสวัสดิการ SKB Shop',
+        qr_code_url: '',
+        size_chart_shirt_url: '',
+        size_chart_pants_url: ''
+      },
+      customers: [
+        { student_id: '69001', full_name: 'ด.ช.สุขบท ใจดี', class_room: 'ม.1/1', number: '1', phone: '0812345678' },
+        { student_id: '69002', full_name: 'ด.ญ.น่ารัก เรียนดี', class_room: 'ม.1/1', number: '2', phone: '0823456789' },
+        { student_id: '69003', full_name: 'ด.ช.กล้าหาญ ชัยชนะ', class_room: 'ม.1/2', number: '5', phone: '0834567890' },
+        { student_id: '69004', full_name: 'น.ส.สดใส สุขบท', class_room: 'ม.4/1', number: '3', phone: '0845678901' },
+        { student_id: '69005', full_name: 'นายมานะ พากเพียร', class_room: 'ม.4/2', number: '10', phone: '0856789012' }
+      ],
+      products: [
+        { product_id: 'P001', name: 'เสื้อนักเรียนชาย สุขบท (ปักชื่อ)', category: 'เครื่องแบบ', type: 'own', owner_name: 'SKB Shop', original_price: 320, discount_pct: 13, sell_price: 280, stock: 150, variants: 'S,M,L,XL,2XL', badge: 'HOT', status: 'active', image_url: '' },
+        { product_id: 'P002', name: 'กางเกงนักเรียนชาย สุขบท', category: 'เครื่องแบบ', type: 'own', owner_name: 'SKB Shop', original_price: 320, discount_pct: 0, sell_price: 320, stock: 120, variants: '28,30,32,34,36', badge: 'RECOMMEND', status: 'active', image_url: '' },
+        { product_id: 'P003', name: 'ชุดพละโรงเรียน (ร้านสโนว์ไวท์)', category: 'ชุดพละ', type: 'consign', owner_name: 'ร้านสโนว์ไวท์', original_price: 350, discount_pct: 14, sell_price: 300, stock: 80, variants: 'S,M,L,XL', badge: 'SALE', status: 'active', image_url: '' },
+        { product_id: 'P004', name: 'กระเป๋าเป้ SKB (ร้านสโนว์ไวท์)', category: 'อุปกรณ์', type: 'consign', owner_name: 'ร้านสโนว์ไวท์', original_price: 450, discount_pct: 10, sell_price: 405, stock: 60, variants: 'สีดำ,สีกรมท่า', badge: 'HOT', status: 'active', image_url: '' }
+      ],
+      promotions: [
+        { promo_id: 'PR01', title: 'ช้อปครบ 500 ลด 5%', discount_type: 'percent', discount_value: 5, min_spend: 500, status: 'active' },
+        { promo_id: 'PR02', title: 'ช้อปครบ 1,000 ลด 10%', discount_type: 'percent', discount_value: 10, min_spend: 1000, status: 'active' }
+      ],
+      popups: [
+        { popup_id: 'POP01', title: '🎉 ยินดีต้อนรับนักเรียนใหม่ ปีการศึกษา 2569', content: 'เปิดระบบสั่งจองชุดนักเรียนและอุปกรณ์การเรียนออนไลน์แล้ว! กรุณาตรวจสอบตารางไซซ์ก่อนสั่งซื้อและเก็บภาพสลิปไว้เป็นหลักฐาน', image_url: '', status: 'active' },
+        { popup_id: 'POP02', title: '🎁 โปรโมชั่นพิเศษ!', content: 'ช้อปครบ 500 บาท ลดทันที 5% • ช้อปครบ 1,000 บาท ลดทันที 10% (คำนวณส่วนลดอัตโนมัติในตะกร้า)', image_url: '', status: 'active' }
+      ],
+      users: [
+        { user_id: 'ADM-001', username: 'admin', name: 'ผู้ดูแลระบบหลัก (Demo)', role: 'admin', status: 'active' }
+      ],
+      orders: [
+        { order_id: 'SKB69-0001', student_id: '69001', customer_name: 'ด.ช.สุขบท ใจดี', class_room: 'ม.1/1', subtotal: 600, discount_amount: 30, promo_title: 'ช้อปครบ 500 ลด 5%', total_amount: 570, payment_slip_url: 'https://placehold.co/300x400/7AE5B5/2D2638?text=SLIP+DEMO', status: 'approved', created_at: '2026-05-01 09:30', pickup_date: '2026-05-10', pickup_location: 'ห้องสวัสดิการ SKB', pickup_time: '09:00-12:00', pickup_teacher: 'ครูสมชาย' },
+        { order_id: 'SKB69-0002', student_id: '69002', customer_name: 'ด.ญ.น่ารัก เรียนดี', class_room: 'ม.1/1', subtotal: 705, discount_amount: 35, promo_title: 'ช้อปครบ 500 ลด 5%', total_amount: 670, payment_slip_url: 'https://placehold.co/300x400/FFE066/2D2638?text=SLIP+REVIEW', status: 'paid_review', created_at: '2026-05-01 10:15', pickup_date: '', pickup_location: '', pickup_time: '', pickup_teacher: '' }
+      ],
+      orderItems: [
+        { item_id: 'SKB69-0001-1', order_id: 'SKB69-0001', product_id: 'P001', product_name: 'เสื้อนักเรียนชาย สุขบท (ปักชื่อ)', variant: 'M', type: 'own', owner_name: 'SKB Shop', qty: 1, unit_price: 280, line_total: 280 },
+        { item_id: 'SKB69-0001-2', order_id: 'SKB69-0001', product_id: 'P002', product_name: 'กางเกงนักเรียนชาย สุขบท', variant: '30', type: 'own', owner_name: 'SKB Shop', qty: 1, unit_price: 320, line_total: 320 },
+        { item_id: 'SKB69-0002-1', order_id: 'SKB69-0002', product_id: 'P003', product_name: 'ชุดพละโรงเรียน (ร้านสโนว์ไวท์)', variant: 'M', type: 'consign', owner_name: 'ร้านสโนว์ไวท์', qty: 1, unit_price: 300, line_total: 300 },
+        { item_id: 'SKB69-0002-2', order_id: 'SKB69-0002', product_id: 'P004', product_name: 'กระเป๋าเป้ SKB (ร้านสโนว์ไวท์)', variant: 'สีดำ', type: 'consign', owner_name: 'ร้านสโนว์ไวท์', qty: 1, unit_price: 405, line_total: 405 }
+      ]
+    };
+
+    const state = {
+      student: null,
+      admin: null,
+      cart: [],
+      products: [...DEMO_DB.products],
+      promotions: [...DEMO_DB.promotions],
+      popups: [...DEMO_DB.popups],
+      settings: { ...DEMO_DB.settings },
+      adminData: {
+        orders: [...DEMO_DB.orders],
+        orderItems: [...DEMO_DB.orderItems],
+        customers: [...DEMO_DB.customers],
+        products: [...DEMO_DB.products],
+        promotions: [...DEMO_DB.promotions],
+        popups: [...DEMO_DB.popups],
+        users: [...DEMO_DB.users],
+        settings: { ...DEMO_DB.settings }
+      }
+    };
+
+    let salesChartInst = null;
+
+    async function apiPost(body) {
+      if (IS_DEMO) return demoApiPost(body);
+      const res = await fetch(API_URL, { method: 'POST', body: JSON.stringify(body) });
+      return res.json();
+    }
+
+    function demoApiPost(body) {
+      const action = body.action;
+      if (action === 'verifyStudent') {
+        const s = DEMO_DB.customers.find(c => String(c.student_id) === String(body.student_id).trim());
+        return s ? { success: true, student: s } : { success: false, message: 'ไม่พบรหัสนักเรียน (Demo: ลอง 69001 - 69005)' };
+      }
+      if (action === 'createOrder') {
+        const oid = 'SKB69-' + String(DEMO_DB.orders.length + 1).padStart(4, '0');
+        const now = new Date().toISOString().slice(0, 16).replace('T', ' ');
+        DEMO_DB.orders.unshift({ order_id: oid, student_id: body.student_id, customer_name: body.customer_name, class_room: body.class_room, subtotal: body.subtotal, discount_amount: body.discount_amount || 0, promo_title: body.promo_title || '', total_amount: body.total_amount, payment_slip_url: '', status: 'pending', created_at: now, pickup_date: '', pickup_location: '', pickup_time: '', pickup_teacher: '' });
+        (body.items || []).forEach((i, idx) => DEMO_DB.orderItems.push({ item_id: `${oid}-${idx+1}`, order_id: oid, product_id: i.product_id, product_name: i.name, variant: i.variant, type: i.type, owner_name: i.owner_name, qty: i.qty, unit_price: i.unit_price, line_total: i.qty * i.unit_price }));
+        return { success: true, order_id: oid };
+      }
+      if (action === 'uploadSlip') {
+        const o = DEMO_DB.orders.find(x => x.order_id === body.order_id);
+        if (o) { o.payment_slip_url = body.fileData; o.status = 'paid_review'; }
+        return { success: true, slip_url: body.fileData };
+      }
+      if (action === 'trackOrders') {
+        const orders = DEMO_DB.orders.filter(o => String(o.student_id) === String(body.student_id).trim()).map(o => ({ ...o, items: DEMO_DB.orderItems.filter(i => i.order_id === o.order_id) }));
+        return { success: true, orders };
+      }
+      if (action === 'adminLogin') {
+        if (body.username === 'admin' && body.password === '1234') return { success: true, user: DEMO_DB.users[0] };
+        return { success: false, message: 'Username หรือ Password ไม่ถูกต้อง' };
+      }
+      if (action === 'getAdminData') {
+        return { success: true, orders: DEMO_DB.orders, orderItems: DEMO_DB.orderItems, customers: DEMO_DB.customers, products: DEMO_DB.products, promotions: DEMO_DB.promotions, popups: DEMO_DB.popups, users: DEMO_DB.users, settings: DEMO_DB.settings };
+      }
+      if (action === 'updateOrderStatus') {
+        const o = DEMO_DB.orders.find(x => x.order_id === body.order_id);
+        if (o) {
+          if (body.status === 'approved' && o.status !== 'approved') {
+            DEMO_DB.orderItems.filter(i => i.order_id === o.order_id).forEach(item => {
+              const p = DEMO_DB.products.find(x => x.product_id === item.product_id);
+              if (p) p.stock = Math.max(0, Number(p.stock) - Number(item.qty));
+            });
+          }
+          o.status = body.status;
+          o.reject_reason = body.reject_reason || '';
+        }
+        return { success: true };
+      }
+      if (action === 'schedulePickup') {
+        (body.order_ids || []).forEach(oid => {
+          const o = DEMO_DB.orders.find(x => x.order_id === oid && x.status === 'approved');
+          if (o) { o.pickup_date = body.pickup_date; o.pickup_location = body.pickup_location; o.pickup_time = body.pickup_time; o.pickup_teacher = body.pickup_teacher; }
+        });
+        return { success: true, count: (body.order_ids || []).length };
+      }
+      if (action === 'saveProduct') {
+        const p = body.product;
+        const idx = DEMO_DB.products.findIndex(x => String(x.product_id) === String(p.product_id));
+        if (idx >= 0) DEMO_DB.products[idx] = { ...DEMO_DB.products[idx], ...p };
+        else { p.product_id = 'P' + String(DEMO_DB.products.length + 1).padStart(3, '0'); DEMO_DB.products.push(p); }
+        state.products = DEMO_DB.products.filter(x => x.status !== 'inactive');
+        return { success: true };
+      }
+      if (action === 'importCustomers') {
+        (body.customers || []).forEach(c => DEMO_DB.customers.push(c));
+        return { success: true, count: (body.customers || []).length };
+      }
+      if (action === 'savePromotion') {
+        const pr = body.promotion;
+        const idx = DEMO_DB.promotions.findIndex(x => String(x.promo_id) === String(pr.promo_id));
+        if (idx >= 0) DEMO_DB.promotions[idx] = { ...DEMO_DB.promotions[idx], ...pr };
+        else { pr.promo_id = 'PR' + String(DEMO_DB.promotions.length + 1).padStart(2, '0'); DEMO_DB.promotions.push(pr); }
+        state.promotions = DEMO_DB.promotions.filter(x => x.status !== 'inactive');
+        return { success: true };
+      }
+      if (action === 'deletePromotion') {
+        DEMO_DB.promotions = DEMO_DB.promotions.filter(x => String(x.promo_id) !== String(body.promo_id));
+        state.promotions = DEMO_DB.promotions.filter(x => x.status !== 'inactive');
+        return { success: true };
+      }
+      if (action === 'savePopup') {
+        const pop = body.popup;
+        const idx = DEMO_DB.popups.findIndex(x => String(x.popup_id) === String(pop.popup_id));
+        if (idx >= 0) DEMO_DB.popups[idx] = { ...DEMO_DB.popups[idx], ...pop };
+        else {
+          if (DEMO_DB.popups.length >= 5) return { success: false, message: 'สามารถสร้างข่าวประกาศได้สูงสุด 5 ข่าวครับ' };
+          pop.popup_id = 'POP' + String(Date.now()).slice(-4);
+          DEMO_DB.popups.push(pop);
+        }
+        state.popups = DEMO_DB.popups.filter(x => x.status !== 'inactive').slice(0, 5);
+        return { success: true };
+      }
+      if (action === 'deletePopup') {
+        DEMO_DB.popups = DEMO_DB.popups.filter(x => String(x.popup_id) !== String(body.popup_id));
+        state.popups = DEMO_DB.popups.filter(x => x.status !== 'inactive').slice(0, 5);
+        return { success: true };
+      }
+      if (action === 'saveUser') {
+        const u = body.user;
+        DEMO_DB.users.push({ user_id: 'ADM-' + String(DEMO_DB.users.length + 1).padStart(3, '0'), username: u.username, name: u.name, role: 'admin', status: 'active' });
+        return { success: true };
+      }
+      if (action === 'saveSettings') {
+        Object.assign(DEMO_DB.settings, body.settings || {});
+        Object.assign(state.settings, body.settings || {});
+        return { success: true };
+      }
+      if (action === 'uploadImage') {
+        return { success: true, url: body.fileData };
+      }
+      return { success: false, message: 'Unknown action' };
+    }
+
+    function switchView(view) {
+      ['login', 'shop', 'cart', 'track', 'admin-login', 'admin-panel'].forEach(v => {
+        document.getElementById(`view-${v}`).classList.add('hidden');
+      });
+      document.getElementById(`view-${view}`).classList.remove('hidden');
+      if (view === 'cart') renderCart();
+    }
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      if (!IS_DEMO) {
+        try {
+          const res = await fetch(`${API_URL}?action=init`);
+          const data = await res.json();
+          if (data.success) {
+            state.settings = data.settings || {};
+            state.products = data.products || [];
+            state.promotions = data.promotions || [];
+            state.popups = (data.popups || []).slice(0, 5);
+          }
+        } catch (err) { console.warn(err); }
+      }
+      renderProducts();
+      showWelcomePopups(false);
+    });
+
+    async function showWelcomePopups(force = false) {
+      const sourceList = (force && state.adminData && Array.isArray(state.adminData.popups))
+        ? state.adminData.popups : (state.popups || []);
+      const activePopups = sourceList.filter(p => p.status !== 'inactive').slice(0, 5);
+      if (activePopups.length === 0) {
+        if (force) Swal.fire('ไม่มีประกาศ', 'ยังไม่มีข่าวประกาศที่เปิดใช้งานอยู่ครับ', 'info');
+        return;
+      }
+      if (!force && sessionStorage.getItem('skb_popup_seen') === '1') return;
+      if (!force) sessionStorage.setItem('skb_popup_seen', '1');
+      const itemsHtml = activePopups.map((p, idx) => `
+        <div class="text-left bg-white border-2 border-clay-cream rounded-2xl p-3.5 shadow-sm space-y-1.5">
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 bg-clay-coral text-white text-[10px] rounded-full font-black">ข่าวที่ ${idx + 1}</span>
+            <h4 class="font-black text-sm text-clay-ink">${p.title}</h4>
+          </div>
+          ${p.image_url ? `<img src="${p.image_url}" class="w-full max-h-44 object-cover rounded-xl my-1.5">` : ''}
+          <p class="text-xs font-semibold text-clay-ink/80 leading-relaxed whitespace-pre-line">${p.content || ''}</p>
+        </div>
+      `).join('');
+      await Swal.fire({
+        title: `📢 ข่าวประกาศจาก SKB Shop (${activePopups.length}/5)`,
+        width: 560,
+        html: `<div class="max-h-[60vh] overflow-y-auto space-y-3 pr-1">${itemsHtml}</div>`,
+        confirmButtonText: 'รับทราบและเข้าสู่ร้านค้า',
+        confirmButtonColor: '#BFA2FF'
+      });
+    }
+
+    async function verifyStudent() {
+      const sid = document.getElementById('student-id-input').value.trim();
+      if (!sid) return Swal.fire('แจ้งเตือน', 'กรุณากรอกรหัสนักเรียน', 'warning');
+      const res = await apiPost({ action: 'verifyStudent', student_id: sid });
+      if (!res.success) return Swal.fire('ไม่พบข้อมูล', res.message, 'error');
+      state.student = res.student;
+      document.getElementById('shop-student-info').textContent = `${state.student.full_name} (${state.student.student_id}) • ห้อง ${state.student.class_room}`;
+      renderProducts();
+      switchView('shop');
+    }
+
+    function logoutStudent() {
+      state.student = null;
+      state.cart = [];
+      updateCartBadge();
+      switchView('login');
+    }
+
+    function renderProducts() {
+      const grid = document.getElementById('product-grid');
+      grid.innerHTML = (state.products || []).map(p => {
+        const variants = String(p.variants || '').split(',').filter(Boolean);
+        const badgeColor = p.badge === 'HOT' ? 'bg-clay-coral text-white' : p.badge === 'SALE' ? 'bg-clay-yellow text-clay-ink' : 'bg-clay-mint text-clay-ink';
+        return `
+          <div class="pop-card p-4 flex flex-col justify-between space-y-3 relative">
+            ${p.badge ? `<span class="absolute top-3 left-3 px-2.5 py-0.5 rounded-full text-[10px] pop-badge ${badgeColor}">${p.badge}</span>` : ''}
+            ${Number(p.discount_pct) > 0 ? `<span class="absolute top-3 right-3 px-2 py-0.5 rounded-full text-[10px] pop-badge bg-clay-lavender text-white">ลด ${p.discount_pct}%</span>` : ''}
+            <div class="h-36 rounded-2xl bg-clay-cream flex items-center justify-center overflow-hidden">
+              ${p.image_url ? `<img src="${p.image_url}" class="w-full h-full object-cover">` : '<span class="text-4xl">👕</span>'}
+            </div>
+            <div class="space-y-1">
+              <span class="text-[10px] font-black px-2 py-0.5 rounded-full ${p.type === 'consign' ? 'bg-clay-peach/50' : 'bg-clay-mint/50'}">${p.type === 'consign' ? 'ร้านสโนว์ไวท์' : 'ขายเอง'}</span>
+              <h3 class="font-black text-sm text-clay-ink leading-snug">${p.name}</h3>
+              <div class="flex items-baseline gap-2">
+                <span class="text-lg font-black text-clay-coral">฿${Number(p.sell_price).toLocaleString()}</span>
+                ${Number(p.original_price) > Number(p.sell_price) ? `<span class="text-xs line-through text-clay-ink/40 font-bold">฿${Number(p.original_price).toLocaleString()}</span>` : ''}
+              </div>
+              <p class="text-[11px] font-bold text-clay-ink/60">คงเหลือ: ${p.stock} ชิ้น</p>
+            </div>
+            <div class="space-y-2">
+              ${variants.length ? `<select id="var-${p.product_id}" class="w-full px-3 py-1.5 text-xs pop-input font-bold">${variants.map(v => `<option value="${v}">${v}</option>`).join('')}</select>` : ''}
+              <button onclick="addToCart('${p.product_id}')" class="w-full py-2 bg-clay-yellow text-clay-ink text-xs pop-btn">ใส่ตะกร้า 🛒</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function addToCart(pid) {
+      if (!state.student) { Swal.fire('กรุณาเข้าสู่ระบบ', 'กรอกรหัสนักเรียนก่อนเลือกสินค้าครับ', 'info'); return switchView('login'); }
+      const p = state.products.find(x => x.product_id === pid);
+      const varEl = document.getElementById(`var-${pid}`);
+      const variant = varEl ? varEl.value : '';
+      const existing = state.cart.find(c => c.product_id === pid && c.variant === variant);
+      if (existing) existing.qty++;
+      else state.cart.push({ product_id: pid, name: p.name, variant, type: p.type, owner_name: p.owner_name, unit_price: Number(p.sell_price), qty: 1 });
+      updateCartBadge();
+      Swal.fire({ toast: true, position: 'top-end', icon: 'success', title: `เพิ่ม ${p.name} แล้ว`, showConfirmButton: false, timer: 1200 });
+    }
+
+    function updateCartBadge() {
+      document.getElementById('nav-cart-count').textContent = state.cart.reduce((s, c) => s + c.qty, 0);
+    }
+
+    function calcPromo(subtotal) {
+      const active = (state.promotions || []).filter(p => p.status !== 'inactive' && subtotal >= Number(p.min_spend || 0));
+      let best = { title: '', discount: 0 };
+      active.forEach(p => {
+        const d = p.discount_type === 'percent' ? Math.round(subtotal * Number(p.discount_value) / 100) : Number(p.discount_value);
+        if (d > best.discount) best = { title: p.title, discount: d };
+      });
+      return best;
+    }
+
+    function renderCart() {
+      const list = document.getElementById('cart-items-list');
+      const sumEl = document.getElementById('cart-summary');
+      if (state.cart.length === 0) {
+        list.innerHTML = '<div class="text-center p-8 font-bold text-clay-ink/50">ยังไม่มีสินค้าในตะกร้า</div>';
+        sumEl.innerHTML = '';
+        return;
+      }
+      list.innerHTML = state.cart.map((c, idx) => `
+        <div class="flex justify-between items-center bg-clay-cream/60 p-3 rounded-2xl">
+          <div>
+            <p class="font-black text-sm">${c.name} ${c.variant ? `(${c.variant})` : ''}</p>
+            <p class="text-xs font-bold text-clay-ink/60">฿${c.unit_price} x ${c.qty} = ฿${(c.unit_price * c.qty).toLocaleString()}</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="state.cart[${idx}].qty--; if(state.cart[${idx}].qty<=0) state.cart.splice(${idx},1); updateCartBadge(); renderCart();" class="w-8 h-8 bg-white rounded-xl pop-btn">-</button>
+            <span class="font-black w-5 text-center">${c.qty}</span>
+            <button onclick="state.cart[${idx}].qty++; updateCartBadge(); renderCart();" class="w-8 h-8 bg-white rounded-xl pop-btn">+</button>
+          </div>
+        </div>
+      `).join('');
+      const subtotal = state.cart.reduce((s, c) => s + c.unit_price * c.qty, 0);
+      const promo = calcPromo(subtotal);
+      const total = Math.max(0, subtotal - promo.discount);
+      sumEl.innerHTML = `
+        <div class="flex justify-between"><span>รวมสินค้า</span><span>฿${subtotal.toLocaleString()}</span></div>
+        ${promo.discount > 0 ? `<div class="flex justify-between text-clay-coral"><span>ส่วนลด (${promo.title})</span><span>-฿${promo.discount.toLocaleString()}</span></div>` : ''}
+        <div class="flex justify-between text-lg font-black pt-2 border-t border-clay-cream"><span>ยอดชำระสุทธิ</span><span class="text-clay-coral">฿${total.toLocaleString()}</span></div>
+      `;
+    }
+
+    async function confirmCheckout() {
+      if (!state.student) return Swal.fire('กรุณาเข้าสู่ระบบ', 'กรอกรหัสนักเรียนก่อนสั่งซื้อครับ', 'warning');
+      if (state.cart.length === 0) return Swal.fire('ตะกร้าว่าง', 'กรุณาเลือกสินค้าก่อนครับ', 'warning');
+      const subtotal = state.cart.reduce((s, c) => s + c.unit_price * c.qty, 0);
+      const promo = calcPromo(subtotal);
+      const total = Math.max(0, subtotal - promo.discount);
+      const ok = await Swal.fire({
+        title: 'ยืนยันคำสั่งซื้อ?',
+        html: `<p class="font-bold">ยอดชำระสุทธิ <span class="text-clay-coral text-xl">฿${total.toLocaleString()}</span></p>`,
+        showCancelButton: true,
+        confirmButtonText: 'ยืนยันและชำระเงิน',
+        confirmButtonColor: '#7AE5B5'
+      });
+      if (!ok.isConfirmed) return;
+      const res = await apiPost({ action: 'createOrder', student_id: state.student.student_id, customer_name: state.student.full_name, class_room: state.student.class_room, subtotal, discount_amount: promo.discount, promo_title: promo.title, total_amount: total, items: state.cart });
+      if (res.success) {
+        state.cart = [];
+        updateCartBadge();
+        showPaymentAndSlipModal(res.order_id, total);
+      }
+    }
+
+    async function showPaymentAndSlipModal(orderId, totalAmount) {
+      const qrHtml = state.settings.qr_code_url
+        ? `<img src="${state.settings.qr_code_url}" class="w-48 h-48 mx-auto rounded-2xl border-2 border-clay-cream">`
+        : `<div class="w-48 h-48 mx-auto rounded-2xl bg-clay-cream flex items-center justify-center font-black text-clay-ink/50">QR Code</div>`;
+      const { value: file } = await Swal.fire({
+        title: `ชำระเงินบิล ${orderId}`,
+        html: `
+          <div class="space-y-3 text-xs font-bold">
+            <p class="text-base font-black text-clay-coral">ยอดโอน ฿${Number(totalAmount).toLocaleString()}</p>
+            ${qrHtml}
+            <p>${state.settings.bank_name} • ${state.settings.bank_account_no}<br>${state.settings.bank_account_name}</p>
+            <div class="text-left pt-2"><label>อัปโหลดสลิปการโอนเงิน</label><input id="slip-file-input" type="file" accept="image/*" class="w-full mt-1"></div>
+          </div>
+        `,
+        showCancelButton: true,
+        confirmButtonText: 'ส่งสลิปชำระเงิน',
+        cancelButtonText: 'อัปโหลดภายหลัง',
+        confirmButtonColor: '#7AE5B5',
+        preConfirm: () => {
+          const f = document.getElementById('slip-file-input').files[0];
+          if (!f) { Swal.showValidationMessage('กรุณาเลือกรูปสลิป'); return false; }
+          return f;
+        }
+      });
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        const res = await apiPost({ action: 'uploadSlip', order_id: orderId, fileData: e.target.result, mimeType: file.type });
+        if (res.success) {
+          await Swal.fire({
+            icon: 'success',
+            title: 'ส่งสลิปสำเร็จ!',
+            html: `
+              <div class="space-y-2 text-xs font-bold">
+                <p>หมายเลขคำสั่งซื้อ: <span class="text-clay-lavenderDark font-black text-base">${orderId}</span></p>
+                <p class="bg-clay-coral text-white p-2 rounded-xl">📸 กรุณาบันทึกภาพหน้าจอ (Screenshot) หน้านี้ไว้เป็นหลักฐาน</p>
+                <img src="${e.target.result}" class="w-40 mx-auto rounded-xl border-2 border-clay-cream">
+              </div>
+            `,
+            confirmButtonText: 'รับทราบและบันทึกหน้าจอแล้ว',
+            confirmButtonColor: '#7AE5B5'
+          });
+          switchView('track');
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function simulateScreenshotModal() {
+      Swal.fire({
+        icon: 'success',
+        title: 'ตัวอย่างหน้าต่างหลังส่งสลิปสำเร็จ',
+        html: `
+          <div class="space-y-2 text-xs font-bold">
+            <p>หมายเลขคำสั่งซื้อ: <span class="text-clay-lavenderDark font-black text-base">SKB69-0001</span></p>
+            <p class="text-clay-coral font-black">ยอดโอนสุทธิ: ฿570</p>
+            <p class="bg-clay-coral text-white p-2.5 rounded-xl">📸 กรุณากดบันทึกภาพหน้าจอ (Screenshot) เก็บไว้เป็นหลักฐานการโอน</p>
+            <img src="https://placehold.co/240x320/7AE5B5/2D2638?text=DEMO+SLIP" class="w-40 mx-auto rounded-xl border-2 border-clay-cream">
+          </div>
+        `,
+        confirmButtonText: 'เข้าใจแล้ว',
+        confirmButtonColor: '#7AE5B5'
+      });
+    }
+
+    async function trackOrders() {
+      const sid = document.getElementById('track-student-id').value.trim();
+      if (!sid) return Swal.fire('แจ้งเตือน', 'กรุณากรอกรหัสนักเรียน', 'warning');
+      const res = await apiPost({ action: 'trackOrders', student_id: sid });
+      const box = document.getElementById('track-results');
+      if (!res.orders || res.orders.length === 0) {
+        box.innerHTML = '<div class="text-center p-6 font-bold text-clay-ink/50">ไม่พบประวัติคำสั่งซื้อ</div>';
+        return;
+      }
+      const statusMap = {
+        pending: '<span class="bg-zinc-200 text-clay-ink px-2.5 py-0.5 rounded-full pop-badge">รอชำระเงิน</span>',
+        paid_review: '<span class="bg-clay-yellow text-clay-ink px-2.5 py-0.5 rounded-full pop-badge">รอตรวจสลิป</span>',
+        approved: '<span class="bg-clay-mint text-clay-ink px-2.5 py-0.5 rounded-full pop-badge">อนุมัติแล้ว</span>',
+        rejected: '<span class="bg-clay-coral text-white px-2.5 py-0.5 rounded-full pop-badge">สลิปไม่ผ่าน</span>'
+      };
+      box.innerHTML = res.orders.map(o => `
+        <div class="border-2 border-clay-cream rounded-2xl p-4 space-y-2 bg-white">
+          <div class="flex flex-wrap justify-between items-center gap-2">
+            <div><span class="font-black text-clay-lavenderDark">${o.order_id}</span> <span class="text-xs font-bold text-clay-ink/50">(${o.created_at})</span></div>
+            <div class="flex items-center gap-2">${statusMap[o.status] || o.status}<span class="font-black text-clay-coral">฿${Number(o.total_amount).toLocaleString()}</span></div>
+          </div>
+          <p class="text-xs font-bold text-clay-ink/70">${(o.items || []).map(i => `${i.product_name}${i.variant ? '('+i.variant+')' : ''} x${i.qty}`).join(', ')}</p>
+          ${o.pickup_date ? `<div class="bg-clay-peach/30 p-3 rounded-xl text-xs font-bold">📅 <b>นัดรับสินค้า:</b> ${o.pickup_date} เวลา ${o.pickup_time} • สถานที่: ${o.pickup_location} • ครูผู้นัด: ${o.pickup_teacher}</div>` : ''}
+          ${(o.status === 'pending' || o.status === 'rejected') ? `<button onclick="showPaymentAndSlipModal('${o.order_id}', ${o.total_amount})" class="px-4 py-1.5 bg-clay-mint text-clay-ink text-xs pop-btn">อัปโหลดสลิป</button>` : ''}
+        </div>
+      `).join('');
+    }
+
+    function openSizeChartModal() {
+      const sUrl = state.settings.size_chart_shirt_url;
+      const pUrl = state.settings.size_chart_pants_url;
+      const content = (sUrl || pUrl)
+        ? `${sUrl ? `<p class="font-black mb-1">ตารางไซซ์เสื้อ</p><img src="${sUrl}" class="w-full rounded-xl mb-3">` : ''}${pUrl ? `<p class="font-black mb-1">ตารางไซซ์กางเกง</p><img src="${pUrl}" class="w-full rounded-xl">` : ''}`
+        : `<div class="text-left text-xs font-bold space-y-3">
+            <p class="font-black text-sm">👕 ตารางไซซ์เสื้อนักเรียน</p>
+            <table class="w-full border text-center"><tr><th class="border p-1 bg-clay-yellow/40">ไซซ์</th><th class="border p-1 bg-clay-yellow/40">รอบอก (นิ้ว)</th><th class="border p-1 bg-clay-yellow/40">ความยาว (นิ้ว)</th></tr>
+            <tr><td class="border p-1">S</td><td class="border p-1">34</td><td class="border p-1">24</td></tr>
+            <tr><td class="border p-1">M</td><td class="border p-1">36</td><td class="border p-1">25</td></tr>
+            <tr><td class="border p-1">L</td><td class="border p-1">38</td><td class="border p-1">26</td></tr>
+            <tr><td class="border p-1">XL</td><td class="border p-1">40</td><td class="border p-1">27</td></tr></table>
+            <p class="font-black text-sm">👖 ตารางไซซ์กางเกง (เอว: นิ้ว)</p>
+            <p>เบอร์ 28, 30, 32, 34, 36, 38</p>
+          </div>`;
+      Swal.fire({ title: '📏 ตารางไซซ์เสื้อและกางเกง', html: content, confirmButtonText: 'ปิด', confirmButtonColor: '#FFE066' });
+    }
+
+    function toggleAdminPass() {
+      const inp = document.getElementById('admin-pass');
+      const eye = document.getElementById('admin-pass-eye');
+      if (inp.type === 'password') { inp.type = 'text'; eye.textContent = '🙈'; }
+      else { inp.type = 'password'; eye.textContent = '👁️'; }
+    }
+
+    async function adminLogin() {
+      const username = document.getElementById('admin-user').value.trim();
+      const password = document.getElementById('admin-pass').value.trim();
+      const res = await apiPost({ action: 'adminLogin', username, password });
+      if (!res.success) return Swal.fire('ผิดพลาด', res.message, 'error');
+      state.admin = res.user;
+      document.getElementById('admin-welcome-name').textContent = `ผู้ดูแล: ${res.user.name}`;
+      switchView('admin-panel');
+      await loadAdminData();
+    }
+
+    async function loadAdminData() {
+      const data = await apiPost({ action: 'getAdminData' });
+      if (!data.success) return;
+      state.adminData = data;
+      state.promotions = (data.promotions || []).filter(x => x.status !== 'inactive');
+      state.popups = (data.popups || []).filter(x => x.status !== 'inactive').slice(0, 5);
+      renderAdminDashboard();
+      renderAdminOrders();
+      renderAdminProducts();
+      renderAdminStock();
+      renderAdminCustomers();
+      renderAdminPromotions();
+      renderAdminPopups();
+      renderAdminUsers();
+      document.getElementById('admin-cust-count').textContent = (data.customers || []).length;
+      if (data.settings) {
+        document.getElementById('set-shop-name').value = data.settings.shop_name || '';
+        document.getElementById('set-bank-name').value = data.settings.bank_name || '';
+        document.getElementById('set-bank-no').value = data.settings.bank_account_no || '';
+        document.getElementById('set-bank-account').value = data.settings.bank_account_name || '';
+      }
+    }
+
+    function switchAdminTab(tab) {
+      ['dashboard', 'orders', 'products', 'stock', 'customers', 'promos', 'popups', 'admins', 'settings'].forEach(t => {
+        const el = document.getElementById(`admin-tab-${t}`);
+        if (el) el.classList.add('hidden');
+      });
+      const target = document.getElementById(`admin-tab-${tab}`);
+      if (target) target.classList.remove('hidden');
+      if (tab === 'stock') renderAdminStock();
+      if (tab === 'promos') renderAdminPromotions();
+      if (tab === 'popups') renderAdminPopups();
+      if (tab === 'admins') renderAdminUsers();
+    }
+
+    function renderAdminDashboard() {
+      const approved = (state.adminData.orders || []).filter(o => o.status === 'approved');
+      const approvedIds = new Set(approved.map(o => o.order_id));
+      let ownTotal = 0, consignTotal = 0;
+      (state.adminData.orderItems || []).forEach(i => {
+        if (!approvedIds.has(i.order_id)) return;
+        if (i.type === 'consign') consignTotal += Number(i.line_total || 0);
+        else ownTotal += Number(i.line_total || 0);
+      });
+      document.getElementById('stat-total').textContent = `฿${(ownTotal + consignTotal).toLocaleString()}`;
+      document.getElementById('stat-own').textContent = `฿${ownTotal.toLocaleString()}`;
+      document.getElementById('stat-consign').textContent = `฿${consignTotal.toLocaleString()}`;
+      document.getElementById('stat-pending').textContent = (state.adminData.orders || []).filter(o => o.status === 'paid_review').length;
+
+      const ctx = document.getElementById('salesChart').getContext('2d');
+      if (salesChartInst) salesChartInst.destroy();
+      salesChartInst = new Chart(ctx, {
+        type: 'bar',
+        data: { labels: ['ขายเอง (โรงเรียน)', 'ร้านสโนว์ไวท์'], datasets: [{ label: 'ยอดขาย (บาท)', data: [ownTotal, consignTotal], backgroundColor: ['#7AE5B5', '#FFB07A'], borderRadius: 12 }] },
+        options: { responsive: true, plugins: { legend: { display: false } } }
+      });
+    }
+
+    function renderAdminOrders() {
+      const q = (document.getElementById('order-search-input')?.value || '').trim().toLowerCase();
+      const filterStatus = document.getElementById('order-status-filter')?.value || 'all';
+      const statusMap = {
+        pending: '<span class="bg-zinc-200 text-clay-ink px-2.5 py-0.5 rounded-full pop-badge">รอชำระเงิน</span>',
+        paid_review: '<span class="bg-clay-yellow text-clay-ink px-2.5 py-0.5 rounded-full pop-badge">รอตรวจสลิป</span>',
+        approved: '<span class="bg-clay-mint text-clay-ink px-2.5 py-0.5 rounded-full pop-badge">อนุมัติแล้ว</span>',
+        rejected: '<span class="bg-clay-coral text-white px-2.5 py-0.5 rounded-full pop-badge">สลิปไม่ผ่าน</span>'
+      };
+      const filtered = (state.adminData.orders || []).filter(o => {
+        const matchQ = !q || String(o.order_id || '').toLowerCase().includes(q) || String(o.student_id || '').toLowerCase().includes(q) || String(o.customer_name || '').toLowerCase().includes(q) || String(o.class_room || '').toLowerCase().includes(q);
+        if (!matchQ) return false;
+        if (filterStatus === 'all') return true;
+        if (filterStatus === 'approved_unscheduled') return o.status === 'approved' && !o.pickup_date;
+        return o.status === filterStatus;
+      });
+      document.getElementById('admin-orders-tbody').innerHTML = filtered.map(o => `
+        <tr class="hover:bg-clay-cream/60">
+          <td class="p-3"><input type="checkbox" class="order-chk" value="${o.order_id}"></td>
+          <td class="p-3"><div class="font-black">${o.order_id}</div><div class="text-[10px] text-clay-ink/50">${o.created_at || ''}</div></td>
+          <td class="p-3"><div class="font-bold">${o.customer_name}</div><div class="text-[10px] text-clay-ink/60">${o.student_id} • ${o.class_room || ''}</div></td>
+          <td class="p-3 font-black text-clay-coral">฿${Number(o.total_amount).toLocaleString()}</td>
+          <td class="p-3">${o.payment_slip_url ? `<button onclick="Swal.fire({imageUrl:'${o.payment_slip_url}', imageAlt:'slip'})" class="px-2.5 py-1 bg-clay-lavender/40 rounded-lg font-bold">ดูสลิป</button>` : '-'}</td>
+          <td class="p-3">${statusMap[o.status] || o.status}</td>
+          <td class="p-3 text-[11px]">${o.pickup_date ? `${o.pickup_date}<br>${o.pickup_time}` : '<span class="text-clay-ink/40">ยังไม่นัด</span>'}</td>
+          <td class="p-3 flex gap-1.5">
+            <button onclick="adminUpdateStatus('${o.order_id}','approved')" class="px-3 py-1.5 bg-clay-mint text-clay-ink rounded-xl pop-btn">อนุมัติ</button>
+            <button onclick="adminUpdateStatus('${o.order_id}','rejected')" class="px-3 py-1.5 bg-clay-coral text-white rounded-xl pop-btn">ไม่ผ่าน</button>
+          </td>
+        </tr>
+      `).join('') || '<tr><td colspan="8" class="p-6 text-center text-clay-ink/60 font-bold">ไม่พบคำสั่งซื้อตามเงื่อนไขที่เลือก</td></tr>';
+      renderAdminPickupsSummary();
+    }
+
+    function renderAdminPickupsSummary() {
+      const box = document.getElementById('admin-pickup-summary');
+      const list = (state.adminData.orders || []).filter(o => o.pickup_date);
+      if (!box) return;
+      if (list.length === 0) { box.innerHTML = ''; return; }
+      box.innerHTML = `<h4 class="font-black text-sm mb-2">📅 รายการนัดรับสินค้าทั้งหมด (${list.length} บิล)</h4>` +
+        list.map(o => `<div class="text-xs font-bold bg-clay-cream/60 p-2 rounded-xl mb-1">${o.order_id} • ${o.customer_name} (${o.class_room}) • รับวันที่ ${o.pickup_date} เวลา ${o.pickup_time} @ ${o.pickup_location} (ครู${o.pickup_teacher})</div>`).join('');
+    }
+
+    async function adminUpdateStatus(orderId, status) {
+      let rejectReason = '';
+      if (status === 'rejected') {
+        const { value } = await Swal.fire({ title: 'ระบุเหตุผลที่ไม่ผ่าน', input: 'text', showCancelButton: true });
+        if (value === undefined) return;
+        rejectReason = value;
+      }
+      await apiPost({ action: 'updateOrderStatus', order_id: orderId, status, reject_reason: rejectReason, admin_name: state.admin?.name || 'Admin' });
+      await loadAdminData();
+    }
+
+    async function openBulkPickupModal() {
+      const ids = Array.from(document.querySelectorAll('.order-chk:checked')).map(c => c.value);
+      if (ids.length === 0) return Swal.fire('แจ้งเตือน', 'กรุณาติ๊กเลือกบิลที่อนุมัติแล้วอย่างน้อย 1 บิลครับ', 'warning');
+      const { value: f } = await Swal.fire({
+        title: `📅 นัดรับสินค้า (${ids.length} บิล)`,
+        html: `
+          <div class="text-left text-xs font-bold space-y-2">
+            <div><label>วันที่มารับ</label><input id="pk-date" type="date" class="w-full mt-1 p-2 pop-input"></div>
+            <div><label>เวลา</label><input id="pk-time" class="w-full mt-1 p-2 pop-input" placeholder="เช่น 09:00-12:00"></div>
+            <div><label>สถานที่</label><input id="pk-loc" class="w-full mt-1 p-2 pop-input" placeholder="เช่น ห้องสวัสดิการ SKB"></div>
+            <div><label>ครูผู้นัด</label><input id="pk-teacher" class="w-full mt-1 p-2 pop-input" value="${state.admin?.name || ''}"></div>
+          </div>
+        `,
+        showCancelButton: true,
+        confirmButtonText: 'บันทึกการนัดหมาย',
+        confirmButtonColor: '#7AE5B5',
+        preConfirm: () => ({ pickup_date: document.getElementById('pk-date').value, pickup_time: document.getElementById('pk-time').value, pickup_location: document.getElementById('pk-loc').value, pickup_teacher: document.getElementById('pk-teacher').value })
+      });
+      if (!f || !f.pickup_date) return;
+      await apiPost({ action: 'schedulePickup', order_ids: ids, ...f });
+      Swal.fire('สำเร็จ', 'บันทึกกำหนดนัดรับสินค้าเรียบร้อยแล้ว', 'success');
+      await loadAdminData();
+    }
+
+    function buildReceiptsHTML(mode) {
+      const selected = Array.from(document.querySelectorAll('.order-chk:checked')).map(c => c.value);
+      const orders = selected.length ? state.adminData.orders.filter(o => selected.includes(o.order_id)) : state.adminData.orders.slice(0, 1);
+      const filterType = document.getElementById('receipt-type-filter')?.value || 'all';
+      const titleSuffix = filterType === 'own' ? ' (เฉพาะขายเอง)' : filterType === 'consign' ? ' (เฉพาะร้านสโนว์ไวท์)' : ' (รวมทั้งหมด)';
+      return orders.map(o => {
+        const items = (state.adminData.orderItems || []).filter(i => i.order_id === o.order_id && (filterType === 'all' || (filterType === 'consign' ? i.type === 'consign' : i.type !== 'consign')));
+        const sum = items.reduce((s, i) => s + Number(i.line_total || 0), 0);
+        return `
+          <div style="border:1.5px solid #2D2638; border-radius:10px; padding:12px; margin-bottom:10px; font-size:12px; ${mode === 'half' ? 'page-break-inside:avoid;' : 'min-height:240mm;'}">
+            <div style="text-align:center; font-weight:900; font-size:15px;">${state.settings.shop_name || 'SKB Shop'}${titleSuffix}</div>
+            <div style="text-align:center; font-size:11px; margin-bottom:8px;">${state.settings.shop_address || ''}</div>
+            <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+              <span><b>เลขบิล:</b> ${o.order_id} | <b>วันที่:</b> ${o.created_at || ''}</span>
+              <span><b>นักเรียน:</b> ${o.customer_name} (${o.student_id}) ห้อง ${o.class_room || ''}</span>
+            </div>
+            <table style="width:100%; border-collapse:collapse; margin-bottom:6px;">
+              <thead><tr style="background:#f3f4f6;"><th style="border:1px solid #ccc; padding:4px; text-align:left;">รายการ</th><th style="border:1px solid #ccc; padding:4px;">จำนวน</th><th style="border:1px solid #ccc; padding:4px; text-align:right;">รวม</th></tr></thead>
+              <tbody>${items.map(i => `<tr><td style="border:1px solid #ccc; padding:4px;">${i.product_name} ${i.variant ? '('+i.variant+')' : ''}</td><td style="border:1px solid #ccc; padding:4px; text-align:center;">${i.qty}</td><td style="border:1px solid #ccc; padding:4px; text-align:right;">${Number(i.line_total).toLocaleString()}</td></tr>`).join('')}</tbody>
+            </table>
+            <div style="text-align:right; font-weight:900; font-size:14px;">ยอดรวมสุทธิ: ฿${sum.toLocaleString()}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function previewReceiptModal(mode) {
+      Swal.fire({ title: 'ตัวอย่างใบเสร็จ', width: 700, html: `<div class="text-left max-h-[65vh] overflow-y-auto">${buildReceiptsHTML(mode)}</div>`, confirmButtonText: 'ปิด' });
+    }
+
+    function printSelectedReceipts(mode) {
+      const area = document.getElementById('print-area');
+      area.innerHTML = buildReceiptsHTML(mode);
+      area.classList.remove('hidden');
+      window.print();
+      area.classList.add('hidden');
+    }
+
+    function renderAdminProducts() {
+      const box = document.getElementById('admin-products-list');
+      box.innerHTML = (state.adminData.products || []).map(p => `
+        <div class="pop-card p-4 flex flex-col justify-between gap-2 bg-white">
+          <div>
+            <div class="flex justify-between items-start">
+              <span class="text-[10px] font-black px-2 py-0.5 rounded-full ${p.type === 'consign' ? 'bg-clay-peach/50' : 'bg-clay-mint/50'}">${p.type === 'consign' ? 'ร้านสโนว์ไวท์' : 'ขายเอง'}</span>
+              ${p.badge ? `<span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-clay-coral text-white">${p.badge}</span>` : ''}
+            </div>
+            <h4 class="font-black text-sm mt-1">${p.name}</h4>
+            <p class="text-xs font-bold text-clay-ink/70">ราคาขาย: ฿${p.sell_price} (ลด ${p.discount_pct || 0}%) • คงเหลือ: ${p.stock}</p>
+          </div>
+          <button onclick="openProductFormModal('${p.product_id}')" class="w-full py-1.5 bg-clay-yellow text-clay-ink text-xs pop-btn">แก้ไขสินค้า</button>
+        </div>
+      `).join('');
+    }
+
+    async function openProductFormModal(pid = null) {
+      const ex = pid ? (state.adminData.products || []).find(p => p.product_id === pid) : null;
+      const { value: formValues } = await Swal.fire({
+        title: ex ? '✏️ แก้ไขสินค้า' : '➕ เพิ่มสินค้าใหม่',
+        html: `
+          <div class="text-left text-xs font-bold space-y-2">
+            <div><label>ชื่อสินค้า *</label><input id="pf-name" class="w-full mt-1 p-2 pop-input" value="${ex ? ex.name : ''}"></div>
+            <div class="grid grid-cols-2 gap-2">
+              <div><label>ประเภท</label><select id="pf-type" class="w-full mt-1 p-2 pop-input"><option value="own" ${!ex || ex.type === 'own' ? 'selected' : ''}>ขายเอง (โรงเรียน)</option><option value="consign" ${ex && ex.type === 'consign' ? 'selected' : ''}>ร้านสโนว์ไวท์</option></select></div>
+              <div><label>ป้ายกำกับ</label><select id="pf-badge" class="w-full mt-1 p-2 pop-input"><option value="">ไม่มี</option><option value="HOT" ${ex && ex.badge === 'HOT' ? 'selected' : ''}>HOT</option><option value="SALE" ${ex && ex.badge === 'SALE' ? 'selected' : ''}>SALE</option><option value="RECOMMEND" ${ex && ex.badge === 'RECOMMEND' ? 'selected' : ''}>RECOMMEND</option></select></div>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <div><label>ราคาปกติ</label><input id="pf-orig" type="number" class="w-full mt-1 p-2 pop-input" value="${ex ? ex.original_price || ex.sell_price : 0}"></div>
+              <div><label>ลด (%)</label><input id="pf-disc" type="number" class="w-full mt-1 p-2 pop-input" value="${ex ? ex.discount_pct || 0 : 0}"></div>
+              <div><label>ราคาขายจริง</label><input id="pf-sell" type="number" class="w-full mt-1 p-2 pop-input" value="${ex ? ex.sell_price : 0}"></div>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div><label>สต็อกคงเหลือ</label><input id="pf-stock" type="number" class="w-full mt-1 p-2 pop-input" value="${ex ? ex.stock : 0}"></div>
+              <div><label>ไซซ์/แบบ (คั่นด้วย ,)</label><input id="pf-var" class="w-full mt-1 p-2 pop-input" value="${ex ? ex.variants || '' : ''}"></div>
+            </div>
+          </div>
+        `,
+        didOpen: () => {
+          const orig = document.getElementById('pf-orig');
+          const disc = document.getElementById('pf-disc');
+          const sell = document.getElementById('pf-sell');
+          const calcSell = () => { sell.value = Math.round(Number(orig.value) * (1 - Number(disc.value) / 100)); };
+          orig.addEventListener('input', calcSell);
+          disc.addEventListener('input', calcSell);
+          sell.addEventListener('input', () => { if (Number(orig.value) > 0) disc.value = Math.round((1 - Number(sell.value) / Number(orig.value)) * 100); });
+        },
+        showCancelButton: true,
+        confirmButtonText: 'บันทึก',
+        confirmButtonColor: '#7AE5B5',
+        preConfirm: () => ({
+          product_id: ex ? ex.product_id : '',
+          name: document.getElementById('pf-name').value.trim(),
+          type: document.getElementById('pf-type').value,
+          owner_name: document.getElementById('pf-type').value === 'consign' ? 'ร้านสโนว์ไวท์' : 'SKB Shop',
+          badge: document.getElementById('pf-badge').value,
+          original_price: Number(document.getElementById('pf-orig').value),
+          discount_pct: Number(document.getElementById('pf-disc').value),
+          sell_price: Number(document.getElementById('pf-sell').value),
+          stock: Number(document.getElementById('pf-stock').value),
+          variants: document.getElementById('pf-var').value.trim(),
+          status: 'active'
+        })
+      });
+      if (!formValues || !formValues.name) return;
+      await apiPost({ action: 'saveProduct', product: formValues });
+      await loadAdminData();
+    }
+
+    function renderAdminStock() {
+      const q = (document.getElementById('stock-search-input')?.value || '').trim().toLowerCase();
+      const ft = document.getElementById('stock-type-filter')?.value || 'all';
+      const approvedIds = new Set((state.adminData.orders || []).filter(o => o.status === 'approved').map(o => o.order_id));
+      const soldMap = {};
+      (state.adminData.orderItems || []).forEach(i => { if (approvedIds.has(i.order_id)) soldMap[i.product_id] = (soldMap[i.product_id] || 0) + Number(i.qty || 0); });
+      const filtered = (state.adminData.products || []).filter(p => {
+        if (ft !== 'all' && p.type !== ft) return false;
+        return !q || String(p.product_id).toLowerCase().includes(q) || String(p.name).toLowerCase().includes(q);
+      });
+      document.getElementById('admin-stock-tbody').innerHTML = filtered.map(p => {
+        const sold = soldMap[p.product_id] || 0;
+        const remain = Number(p.stock || 0);
+        const total = remain + sold;
+        const note = remain <= 5 ? '<span class="text-clay-coral font-black">ใกล้หมด</span>' : '<span class="text-clay-ink/50">ปกติ</span>';
+        return `
+          <tr class="hover:bg-clay-cream/60">
+            <td class="p-3 font-black">${p.product_id}</td>
+            <td class="p-3 font-bold">${p.name}</td>
+            <td class="p-3">${p.type === 'consign' ? 'ร้านสโนว์ไวท์' : 'ขายเอง'}</td>
+            <td class="p-3">${p.category || '-'}</td>
+            <td class="p-3">฿${Number(p.sell_price).toLocaleString()}</td>
+            <td class="p-3">${p.variants || '-'}</td>
+            <td class="p-3 font-bold">${total}</td>
+            <td class="p-3 text-clay-coral font-bold">${sold}</td>
+            <td class="p-3 font-black">${remain}</td>
+            <td class="p-3">${note}</td>
+            <td class="p-3"><button onclick="openProductFormModal('${p.product_id}')" class="px-2.5 py-1 bg-clay-yellow rounded-lg pop-btn">แก้ไข</button></td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderAdminCustomers() {
+      const q = (document.getElementById('cust-search-input')?.value || '').trim().toLowerCase();
+      const clsFilter = document.getElementById('cust-class-filter');
+      const classes = [...new Set((state.adminData.customers || []).map(c => c.class_room).filter(Boolean))];
+      if (clsFilter && clsFilter.options.length <= 1) {
+        classes.forEach(cl => { const opt = document.createElement('option'); opt.value = cl; opt.textContent = `ห้อง ${cl}`; clsFilter.appendChild(opt); });
+      }
+      const selClass = clsFilter ? clsFilter.value : 'all';
+      const filtered = (state.adminData.customers || []).filter(c => {
+        if (selClass !== 'all' && c.class_room !== selClass) return false;
+        return !q || String(c.student_id).toLowerCase().includes(q) || String(c.full_name).toLowerCase().includes(q) || String(c.class_room).toLowerCase().includes(q);
+      });
+      document.getElementById('admin-customers-tbody').innerHTML = filtered.map(c => `
+        <tr class="hover:bg-clay-cream/60 cursor-pointer" onclick="showStudentOrdersModal('${c.student_id}')">
+          <td class="p-3 font-black text-clay-lavenderDark">${c.student_id}</td>
+          <td class="p-3 font-bold underline decoration-dotted">${c.full_name}</td>
+          <td class="p-3">${c.class_room}</td>
+          <td class="p-3">${c.number || '-'}</td>
+          <td class="p-3">${c.phone || '-'}</td>
+        </tr>
+      `).join('');
+    }
+
+    function showStudentOrdersModal(sid) {
+      const s = (state.adminData.customers || []).find(c => String(c.student_id) === String(sid));
+      const orders = (state.adminData.orders || []).filter(o => String(o.student_id) === String(sid));
+      const html = orders.length
+        ? orders.map(o => `<div class="text-left border rounded-xl p-2.5 mb-2 text-xs font-bold"><b>${o.order_id}</b> • ฿${Number(o.total_amount).toLocaleString()} • สถานะ: ${o.status}</div>`).join('')
+        : '<p class="text-xs font-bold text-clay-ink/60">ยังไม่มีประวัติการสั่งซื้อ</p>';
+      Swal.fire({ title: `ประวัติการสั่งซื้อ: ${s ? s.full_name : sid}`, html, confirmButtonText: 'ปิด' });
+    }
+
+    function importCustomersCSV(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (ev) => {
+        const lines = ev.target.result.split('\n').map(l => l.trim()).filter(Boolean).slice(1);
+        const customers = lines.map(l => {
+          const cols = l.split(',').map(x => x.trim().replace(/^"|"$/g, ''));
+          return { student_id: cols[0], full_name: cols[1], class_room: cols[2], number: cols[3], phone: cols[4] };
+        }).filter(c => c.student_id);
+        const res = await apiPost({ action: 'importCustomers', customers });
+        Swal.fire('สำเร็จ', `นำเข้าข้อมูลนักเรียน ${res.count || customers.length} คนเรียบร้อยแล้ว`, 'success');
+        await loadAdminData();
+      };
+      reader.readAsText(file, 'UTF-8');
+    }
+
+    function downloadCSV(filename, rows) {
+      const csv = '\uFEFF' + rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = filename; a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function exportSalesCSV(type = 'all') {
+      const approved = (state.adminData.orders || []).filter(o => o.status === 'approved');
+      const approvedMap = Object.fromEntries(approved.map(o => [o.order_id, o]));
+      const items = (state.adminData.orderItems || []).filter(i => {
+        if (!approvedMap[i.order_id]) return false;
+        if (type === 'own') return i.type !== 'consign';
+        if (type === 'consign') return i.type === 'consign';
+        return true;
+      });
+      const rows = [['เลขบิล', 'วันที่สั่งซื้อ', 'รหัสนักเรียน', 'ชื่อ-สกุล', 'ห้อง', 'รายการสินค้า', 'ไซซ์/แบบ', 'ประเภท/ร้าน', 'จำนวน', 'ยอดรวม (บาท)']];
+      items.forEach(i => {
+        const o = approvedMap[i.order_id];
+        rows.push([o.order_id, o.created_at, o.student_id, o.customer_name, o.class_room, i.product_name, i.variant || '', i.type === 'consign' ? 'ร้านสโนว์ไวท์' : 'ขายเอง', i.qty, i.line_total]);
+      });
+      downloadCSV(`SKB_Sales_${type}_${new Date().toISOString().slice(0,10)}.csv`, rows);
+    }
+
+    function exportPackingByClassCSV() {
+      const approved = (state.adminData.orders || []).filter(o => o.status === 'approved');
+      const sorted = [...approved].sort((a, b) => String(a.class_room || '').localeCompare(String(b.class_room || '')));
+      const allItems = state.adminData.orderItems || [];
+      const rows = [['ห้อง', 'เลขบิล', 'รหัสนักเรียน', 'ชื่อ-สกุล', 'รายการที่ต้องจัด', 'วันที่นัดรับ', 'สถานที่', 'เวลา', 'ครูผู้นัด']];
+      sorted.forEach(o => {
+        const itemSummary = allItems.filter(i => i.order_id === o.order_id).map(i => `${i.product_name}${i.variant ? '(' + i.variant + ')' : ''} x${i.qty}`).join(' | ');
+        rows.push([o.class_room || '-', o.order_id, o.student_id, o.customer_name, itemSummary, o.pickup_date || '-', o.pickup_location || '-', o.pickup_time || '-', o.pickup_teacher || '-']);
+      });
+      downloadCSV(`SKB_Packing_By_Class_${new Date().toISOString().slice(0,10)}.csv`, rows);
+    }
+
+    function renderAdminPromotions() {
+      const box = document.getElementById('admin-promos-list');
+      box.innerHTML = (state.adminData.promotions || []).map(pr => `
+        <div class="pop-card p-4 flex flex-col justify-between gap-3 bg-white">
+          <div>
+            <div class="flex justify-between items-start gap-2">
+              <h4 class="font-black text-sm text-clay-ink">${pr.title}</h4>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-black ${pr.status === 'inactive' ? 'bg-zinc-200 text-clay-ink' : 'bg-clay-mint text-clay-ink'}">${pr.status === 'inactive' ? 'ปิดใช้งาน' : 'เปิดใช้งาน'}</span>
+            </div>
+            <p class="text-xs font-bold text-clay-ink/70 mt-1">ซื้อขั้นต่ำ ฿${Number(pr.min_spend || 0).toLocaleString()} • ลด ${pr.discount_value}${pr.discount_type === 'percent' ? '%' : ' บาท'}</p>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="openPromoFormModal('${pr.promo_id}')" class="flex-1 py-1.5 bg-clay-yellow text-clay-ink text-xs pop-btn">แก้ไข</button>
+            <button onclick="deletePromo('${pr.promo_id}')" class="px-3 py-1.5 bg-clay-coral text-white text-xs pop-btn">ลบ</button>
+          </div>
+        </div>
+      `).join('') || '<div class="col-span-full text-center p-6 text-clay-ink/60 font-bold">ยังไม่มีโปรโมชั่น</div>';
+    }
+
+    async function openPromoFormModal(promoId = null) {
+      const existing = promoId ? (state.adminData.promotions || []).find(p => String(p.promo_id) === String(promoId)) : null;
+      const { value: formValues } = await Swal.fire({
+        title: existing ? '✏️ แก้ไขโปรโมชั่น' : '➕ เพิ่มโปรโมชั่น',
+        html: `
+          <div class="text-left text-xs font-bold space-y-2.5">
+            <div><label>ชื่อโปรโมชั่น *</label><input id="pr-title" class="w-full mt-1 p-2.5 pop-input" value="${existing ? String(existing.title || '').replace(/"/g, '&quot;') : ''}"></div>
+            <div class="grid grid-cols-2 gap-2">
+              <div><label>ประเภท</label><select id="pr-type" class="w-full mt-1 p-2.5 pop-input"><option value="percent" ${!existing || existing.discount_type === 'percent' ? 'selected' : ''}>%</option><option value="fixed" ${existing && existing.discount_type === 'fixed' ? 'selected' : ''}>บาท</option></select></div>
+              <div><label>มูลค่า *</label><input id="pr-val" type="number" class="w-full mt-1 p-2.5 pop-input" value="${existing ? existing.discount_value : '5'}"></div>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div><label>ขั้นต่ำ (บาท)</label><input id="pr-min" type="number" class="w-full mt-1 p-2.5 pop-input" value="${existing ? existing.min_spend : '500'}"></div>
+              <div><label>สถานะ</label><select id="pr-status" class="w-full mt-1 p-2.5 pop-input"><option value="active" ${!existing || existing.status !== 'inactive' ? 'selected' : ''}>เปิดใช้งาน</option><option value="inactive" ${existing && existing.status === 'inactive' ? 'selected' : ''}>ปิดใช้งาน</option></select></div>
+            </div>
+          </div>
+        `,
+        showCancelButton: true,
+        confirmButtonText: 'บันทึก',
+        confirmButtonColor: '#7AE5B5',
+        preConfirm: () => ({ promo_id: existing ? existing.promo_id : '', title: document.getElementById('pr-title').value.trim(), discount_type: document.getElementById('pr-type').value, discount_value: Number(document.getElementById('pr-val').value), min_spend: Number(document.getElementById('pr-min').value) || 0, status: document.getElementById('pr-status').value })
+      });
+      if (!formValues || !formValues.title) return;
+      await apiPost({ action: 'savePromotion', promotion: formValues });
+      await loadAdminData();
+    }
+
+    async function deletePromo(promoId) {
+      const c = await Swal.fire({ icon: 'warning', title: 'ลบโปรโมชั่นนี้?', showCancelButton: true, confirmButtonColor: '#FF7A85', confirmButtonText: 'ลบ' });
+      if (!c.isConfirmed) return;
+      await apiPost({ action: 'deletePromotion', promo_id: promoId });
+      await loadAdminData();
+    }
+
+    function renderAdminPopups() {
+      const box = document.getElementById('admin-popups-list');
+      box.innerHTML = (state.adminData.popups || []).map((p, idx) => `
+        <div class="pop-card p-4 flex flex-col justify-between gap-3 bg-white">
+          <div class="space-y-1.5">
+            <div class="flex justify-between items-start gap-2">
+              <span class="px-2 py-0.5 bg-clay-lavender text-white text-[10px] rounded-full font-black">ข่าวที่ ${idx + 1}/5</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-black ${p.status === 'inactive' ? 'bg-zinc-200 text-clay-ink' : 'bg-clay-mint text-clay-ink'}">${p.status === 'inactive' ? 'ปิดแสดง' : 'เปิดแสดง'}</span>
+            </div>
+            <h4 class="font-black text-sm text-clay-ink">${p.title}</h4>
+            <p class="text-xs font-semibold text-clay-ink/75">${p.content || ''}</p>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="openPopupFormModal('${p.popup_id}')" class="flex-1 py-1.5 bg-clay-yellow text-clay-ink text-xs pop-btn">แก้ไข</button>
+            <button onclick="deletePopup('${p.popup_id}')" class="px-3 py-1.5 bg-clay-coral text-white text-xs pop-btn">ลบ</button>
+          </div>
+        </div>
+      `).join('') || '<div class="col-span-full text-center p-6 text-clay-ink/60 font-bold">ยังไม่มีข่าวประกาศ</div>';
+    }
+
+    async function openPopupFormModal(popupId = null) {
+      const existing = popupId ? (state.adminData.popups || []).find(p => String(p.popup_id) === String(popupId)) : null;
+      if (!existing && (state.adminData.popups || []).length >= 5) {
+        return Swal.fire('เต็มแล้วครับ', 'สามารถเพิ่มข่าวประกาศได้สูงสุด 5 ข่าว กรุณาลบหรือแก้ไขข่าวเดิมครับ', 'warning');
+      }
+      const { value: formValues } = await Swal.fire({
+        title: existing ? '✏️ แก้ไขข่าวประกาศ' : '➕ เพิ่มข่าวประกาศใหม่',
+        html: `
+          <div class="text-left text-xs font-bold space-y-2.5">
+            <div><label>หัวข้อข่าว *</label><input id="pop-title" class="w-full mt-1 p-2.5 pop-input" value="${existing ? String(existing.title || '').replace(/"/g, '&quot;') : ''}"></div>
+            <div><label>รายละเอียด *</label><textarea id="pop-content" rows="4" class="w-full mt-1 p-2.5 pop-input">${existing ? (existing.content || '') : ''}</textarea></div>
+            <div><label>สถานะ</label><select id="pop-status" class="w-full mt-1 p-2.5 pop-input"><option value="active" ${!existing || existing.status !== 'inactive' ? 'selected' : ''}>เปิดแสดงหน้าเว็บ</option><option value="inactive" ${existing && existing.status === 'inactive' ? 'selected' : ''}>ซ่อนไว้ก่อน</option></select></div>
+          </div>
+        `,
+        showCancelButton: true,
+        confirmButtonText: 'บันทึกประกาศ',
+        confirmButtonColor: '#7AE5B5',
+        preConfirm: () => ({ popup_id: existing ? existing.popup_id : '', title: document.getElementById('pop-title').value.trim(), content: document.getElementById('pop-content').value.trim(), status: document.getElementById('pop-status').value, image_url: existing ? (existing.image_url || '') : '' })
+      });
+      if (!formValues || !formValues.title) return;
+      await apiPost({ action: 'savePopup', popup: formValues });
+      await loadAdminData();
+    }
+
+    async function deletePopup(popupId) {
+      const c = await Swal.fire({ icon: 'warning', title: 'ลบข่าวประกาศนี้?', showCancelButton: true, confirmButtonColor: '#FF7A85', confirmButtonText: 'ลบ' });
+      if (!c.isConfirmed) return;
+      await apiPost({ action: 'deletePopup', popup_id: popupId });
+      await loadAdminData();
+    }
+
+    function renderAdminUsers() {
+      document.getElementById('admin-users-tbody').innerHTML = (state.adminData.users || []).map(u => `
+        <tr class="hover:bg-clay-cream/60">
+          <td class="p-3 font-black text-clay-lavenderDark">${u.user_id || '-'}</td>
+          <td class="p-3 font-bold">${u.username}</td>
+          <td class="p-3 font-bold">${u.name}</td>
+          <td class="p-3">${u.role || 'admin'}</td>
+          <td class="p-3"><span class="px-2.5 py-0.5 bg-clay-mint text-clay-ink rounded-full pop-badge text-[10px]">${u.status || 'active'}</span></td>
+        </tr>
+      `).join('');
+    }
+
+    async function openAdminUserFormModal() {
+      const { value: formValues } = await Swal.fire({
+        title: '➕ เพิ่มบัญชี Admin ใหม่',
+        html: `
+          <div class="text-left text-xs font-bold space-y-2.5">
+            <div><label>Username *</label><input id="nu-user" class="w-full mt-1 p-2.5 pop-input"></div>
+            <div><label>Password *</label><input id="nu-pass" type="text" class="w-full mt-1 p-2.5 pop-input"></div>
+            <div><label>ชื่อ-สกุล *</label><input id="nu-name" class="w-full mt-1 p-2.5 pop-input"></div>
+          </div>
+        `,
+        showCancelButton: true,
+        confirmButtonText: 'เพิ่มบัญชี Admin',
+        confirmButtonColor: '#7AE5B5',
+        preConfirm: () => ({ username: document.getElementById('nu-user').value.trim(), password: document.getElementById('nu-pass').value.trim(), name: document.getElementById('nu-name').value.trim() })
+      });
+      if (!formValues || !formValues.username) return;
+      await apiPost({ action: 'saveUser', user: formValues });
+      await loadAdminData();
+    }
+
+    async function uploadSettingImage(e, key) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (ev) => {
+        const up = await apiPost({ action: 'uploadImage', fileData: ev.target.result, fileName: `${key}_${Date.now()}.jpg`, mimeType: file.type });
+        if (up.success) {
+          await apiPost({ action: 'saveSettings', settings: { [key]: up.url } });
+          state.settings[key] = up.url;
+          Swal.fire('สำเร็จ', 'อัปโหลดรูปภาพเรียบร้อยแล้ว', 'success');
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function saveAdminSettings() {
+      const settings = {
+        shop_name: document.getElementById('set-shop-name').value.trim(),
+        bank_name: document.getElementById('set-bank-name').value.trim(),
+        bank_account_no: document.getElementById('set-bank-no').value.trim(),
+        bank_account_name: document.getElementById('set-bank-account').value.trim()
+      };
+      await apiPost({ action: 'saveSettings', settings });
+      Swal.fire('สำเร็จ', 'บันทึกการตั้งค่าเรียบร้อยแล้ว', 'success');
+      await loadAdminData();
+    }
+  </script>
+</body>
+</html>
