@@ -169,13 +169,13 @@
         <h2 class="text-2xl font-black text-center text-clay-ink">🔐 เข้าสู่ระบบ Admin</h2>
         <div class="space-y-3">
           <div>
-            <label class="text-xs font-black">Username (Demo: admin)</label>
-            <input id="admin-user" type="text" value="admin" class="w-full mt-1 px-4 py-3 pop-input font-bold">
+            <label class="text-xs font-black">Username</label>
+            <input id="admin-user" type="text" placeholder="กรอกชื่อผู้ใช้" class="w-full mt-1 px-4 py-3 pop-input font-bold">
           </div>
           <div>
-            <label class="text-xs font-black">Password (Demo: 1234)</label>
+            <label class="text-xs font-black">Password</label>
             <div class="relative mt-1">
-              <input id="admin-pass" type="password" value="1234" class="w-full px-4 py-3 pr-12 pop-input font-bold" onkeydown="if(event.key==='Enter') adminLogin()">
+              <input id="admin-pass" type="password" placeholder="กรอกรหัสผ่าน" class="w-full px-4 py-3 pr-12 pop-input font-bold" onkeydown="if(event.key==='Enter') adminLogin()">
               <button type="button" onclick="toggleAdminPass()" class="absolute right-3 top-1/2 -translate-y-1/2 text-lg" title="แสดง/ซ่อนรหัสผ่าน">
                 <span id="admin-pass-eye">👁️</span>
               </button>
@@ -647,8 +647,6 @@
         if (force) Swal.fire('ไม่มีประกาศ', 'ยังไม่มีข่าวประกาศที่เปิดใช้งานอยู่ครับ', 'info');
         return;
       }
-      if (!force && sessionStorage.getItem('skb_popup_seen') === '1') return;
-      if (!force) sessionStorage.setItem('skb_popup_seen', '1');
       const itemsHtml = activePopups.map((p, idx) => `
         <div class="text-left bg-white border-2 border-clay-cream rounded-2xl p-3.5 shadow-sm space-y-1.5">
           <div class="flex items-center gap-2">
@@ -791,7 +789,11 @@
       if (res.success) {
         state.cart = [];
         updateCartBadge();
+        renderCart(); // อัปเดตหน้าจอตะกร้าให้ตรงกับข้อมูลจริงทันที
+        document.getElementById('track-student-id').value = state.student.student_id;
         showPaymentAndSlipModal(res.order_id, total);
+      } else {
+        Swal.fire('ผิดพลาด', res.message || 'ไม่สามารถสร้างคำสั่งซื้อได้', 'error');
       }
     }
 
@@ -814,12 +816,23 @@
         cancelButtonText: 'อัปโหลดภายหลัง',
         confirmButtonColor: '#7AE5B5',
         preConfirm: () => {
-          const f = document.getElementById('slip-file-input').files[0];
-          if (!f) { Swal.showValidationMessage('กรุณาเลือกรูปสลิป'); return false; }
-          return f;
+          const inp = document.getElementById('slip-file-input');
+          if (!inp || !inp.files || !inp.files[0]) {
+            Swal.showValidationMessage('กรุณาเลือกรูปสลิปการโอนเงินก่อนครับ');
+            return false;
+          }
+          return inp.files[0];
         }
       });
-      if (!file) return;
+      if (!file) {
+        // กรณีกดอัปโหลดภายหลัง ให้พาไปหน้าติดตามสถานะเพื่ออัปโหลดต่อได้ทันที
+        if (state.student) {
+          document.getElementById('track-student-id').value = state.student.student_id;
+          switchView('track');
+          trackOrders();
+        }
+        return;
+      }
       const reader = new FileReader();
       reader.onload = async (e) => {
         const res = await apiPost({ action: 'uploadSlip', order_id: orderId, fileData: e.target.result, mimeType: file.type });
@@ -837,7 +850,11 @@
             confirmButtonText: 'รับทราบและบันทึกหน้าจอแล้ว',
             confirmButtonColor: '#7AE5B5'
           });
+          if (state.student) document.getElementById('track-student-id').value = state.student.student_id;
           switchView('track');
+          trackOrders();
+        } else {
+          Swal.fire('อัปโหลดไม่สำเร็จ', res.message || 'กรุณาลองใหม่อีกครั้ง', 'error');
         }
       };
       reader.readAsDataURL(file);
